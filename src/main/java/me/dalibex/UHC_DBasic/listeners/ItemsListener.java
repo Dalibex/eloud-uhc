@@ -59,6 +59,7 @@ public class ItemsListener implements Listener {
         
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (plugin.getGameManager().getEliminatedPlayers().contains(p.getName())) continue;
+            boolean rouletteActive = plugin.getItemRoulette().isActive(p.getUniqueId());
             if (!hasTrackingCompass(p)) {
                 lastCompassTarget.remove(p.getUniqueId());
                 continue;
@@ -101,7 +102,8 @@ public class ItemsListener implements Listener {
                 updateCompassTarget(p, nearestLocation, compassHeld);
 
                 // Show ActionBar while the compass is held, because this loop runs at 1 Hz.
-                if (compassHeld) {
+                // The action bar is skipped while an item roulette owns it.
+                if (compassHeld && !rouletteActive) {
                     p.sendActionBar(legacySection().deserialize(
                         lang.get("compass.tracking-actionbar", p)
                             .replace("%player%", nearest.getName())

@@ -4,6 +4,10 @@ All notable changes to UHC ELOUD are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Resource Rush reveals each new objective with an item roulette in the action bar. Its timing can be tuned under `item-roulette` in `config.yml`. (#3)
+
 ## [1.5.4] - 2026-09-27
 
 Smoother hosted matches, clearer administration and three new languages. Builds for Minecraft 26.2 and 26.3.
