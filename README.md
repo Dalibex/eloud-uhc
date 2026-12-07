@@ -78,6 +78,12 @@ The plugin creates `plugins/ELOUD_UHC/config.yml` on the first start.
 | `language` | Language of players who have not chosen one with `/lang`: `es`, `en`, `fr`, `de` or `it`. | `en` |
 | `tab.setup-mode` | Whether the plugin writes TAB's `config.yml` and `animations.yml`: `off` never, `once` on the first start, `force` on every start. Use `off` if you keep your own TAB configuration. | `once` |
 | `skins.fallback-roster` | Public accounts used as extra skins when the players do not have enough different skins. | A list of known players |
+| `item-roulette.steps` | Number of items the Resource Rush objective roulette shows before it stops on the result. From 1 to 60. | `24` |
+| `item-roulette.initial-delay-ticks` | Ticks between the first items of the roulette. From 1 to 20. | `2` |
+| `item-roulette.final-delay-ticks` | Ticks between the last items, when the roulette is slowest. From the initial delay to 20. | `10` |
+| `item-roulette.result-hold-ticks` | Ticks the result stays on screen. From 0 to 100. | `40` |
+
+Values outside the ranges are brought back into them. The `item-roulette` keys are read once at startup, so changes need a restart.
 
 `tab.setup-completed` and `migrations` are written by the plugin. Set `tab.setup-completed` back to `false` to let `once` write the TAB files again. The language each player chose is saved in `player_langs.yml`.
 
