@@ -1,0 +1,50 @@
+name: PR metadata
+
+# Copies the labels and the milestone of the issue a pull request closes (`Closes #N`) to the pull request.
+on:
+  pull_request:
+    types: [opened, reopened, edited]
+
+permissions:
+  issues: read
+  pull-requests: write
+
+jobs:
+  copy-issue-metadata:
+    # Pull requests from forks get a read-only token, so only same-repository pull requests are handled.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Copy labels and milestone from the closed issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          # One issue per pull request: the first closing reference is the issue.
+          issue=$(gh pr view "$PR_NUMBER" --json closingIssuesReferences \
+            --jq '.closingIssuesReferences[0].number // empty')
+          if [ -z "$issue" ]; then
+            echo "Pull request #$PR_NUMBER closes no issue; nothing to copy."
+            exit 0
+          fi
+
+          labels=$(gh issue view "$issue" --json labels --jq '.labels[].name')
+          if [ -n "$labels" ]; then
+            args=()
+            while IFS= read -r label; do
+              args+=(-f "labels[]=$label")
+            done <<< "$labels"
+            # Adds labels; labels already on the pull request stay.
+            gh api --method POST "repos/$GH_REPO/issues/$PR_NUMBER/labels" "${args[@]}" > /dev/null
+          fi
+
+          milestone=$(gh issue view "$issue" --json milestone --jq '.milestone.number // empty')
+          if [ -n "$milestone" ]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/$PR_NUMBER" -F "milestone=$milestone" > /dev/null
+          fi
+
+          echo "Copied from #$issue: labels [$(paste -sd, - <<< "$labels")], milestone number [${milestone:-none}]"
